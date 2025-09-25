@@ -1,0 +1,683 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>All Products</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            margin: 0;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            color: #2d3748;
+        }
+
+        /* Header Section */
+        .header-container {
+            background: white;
+            box-shadow: 0 2px 20px rgba(0,0,0,0.1);
+            padding: 20px 0;
+            margin-bottom: 30px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        h1 {
+            font-size: 32px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .cart-link {
+           background: linear-gradient(135deg, #0d1431 0%, #444444 100%);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 25px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .cart-link:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        /* Search Section */
+        .search-container {
+            max-width: 1200px;
+            margin: 0 auto 40px;
+            padding: 0 20px;
+            position: relative;
+        }
+
+        .search-box {
+            margin-bottom: 0;
+            display: flex;
+            justify-content: center;
+            position: relative;
+        }
+
+        .search-input-container {
+            display: flex;
+            background: white;
+            border-radius: 50px;
+            overflow: hidden;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 500px;
+            position: relative;
+        }
+
+        #searchInput {
+            padding: 15px 25px;
+            width: 100%;
+            font-size: 16px;
+            border: none;
+            outline: none;
+            background: transparent;
+            transition: all 0.3s ease;
+        }
+
+        #searchInput:focus {
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.2);
+        }
+
+        .search-clear-btn {
+            position: absolute;
+            right: 60px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            font-size: 18px;
+            color: #718096;
+            cursor: pointer;
+            padding: 5px;
+            border-radius: 50%;
+            transition: all 0.3s ease;
+            display: none;
+        }
+
+        .search-clear-btn:hover {
+            background: #f7fafc;
+            color: #2d3748;
+        }
+
+        .search-submit-btn {
+            padding: 15px 25px;
+            font-size: 16px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #fff;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .search-submit-btn:hover {
+            background: linear-gradient(135deg, #5a6fd8 0%, #6a4190 100%);
+        }
+
+        /* Search Status */
+        .search-status {
+            text-align: center;
+            margin: 20px 0;
+            padding: 10px;
+            border-radius: 10px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .search-status.searching {
+            background: rgba(102, 126, 234, 0.1);
+            color: #667eea;
+        }
+
+        .search-status.found {
+            background: rgba(72, 187, 120, 0.1);
+            color: #48bb78;
+        }
+
+        .search-status.not-found {
+            background: rgba(245, 101, 101, 0.1);
+            color: #f56565;
+        }
+
+        /* Main Content */
+        .main-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 30px;
+            margin-bottom: 40px;
+            transition: opacity 0.3s ease;
+        }
+
+        .product-card {
+            border: none;
+            padding: 0;
+            text-align: center;
+            border-radius: 20px;
+            background: white;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+            overflow: hidden;
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        .product-card.fade-in {
+            animation: fadeInUp 0.5s ease-out;
+        }
+
+        .product-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+        }
+
+        .product-image-container {
+            position: relative;
+            overflow: hidden;
+            height: 200px;
+            width: 100%;
+        }
+
+        .product-card img {
+            max-width: 100%;
+            height: 200px;
+            width: 100%;
+            object-fit: cover;
+            border-radius: 0;
+            transition: transform 0.3s ease;
+        }
+
+        .product-card:hover img {
+            transform: scale(1.05);
+        }
+
+        .product-info {
+            padding: 25px;
+        }
+
+        .product-card h3 {
+            margin: 0 0 15px 0;
+            font-size: 20px;
+            font-weight: 600;
+            color: #2d3748;
+            line-height: 1.3;
+        }
+
+        .product-card p {
+            margin: 8px 0;
+            color: #718096;
+            font-size: 14px;
+        }
+
+        .price-tag {
+            font-size: 24px;
+            font-weight: 700;
+            color: #0f152e;
+            margin: 15px 0;
+        }
+
+        .stock-info {
+            background: #e6fffa;
+            color: #00b894;
+            padding: 6px 12px;
+            border-radius: 15px;
+            font-size: 12px;
+            font-weight: 600;
+            display: inline-block;
+            margin-bottom: 20px;
+        }
+
+        .quantity-controls {
+            margin: 20px 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 15px;
+            background: #f7fafc;
+            padding: 15px;
+            border-radius: 15px;
+        }
+
+        .quantity-controls button {
+            padding: 8px 12px;
+            background: linear-gradient(135deg, #0d1431 0%, #444444 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .quantity-controls button:hover {
+            background: linear-gradient(135deg, #0d1431 0%, #444444 100%);
+            transform: scale(1.1);
+        }
+
+        .quantity-controls input {
+            width: 60px;
+            text-align: center;
+            padding: 10px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            background: white;
+        }
+
+        .add-to-cart-btn {
+            background: linear-gradient(135deg, #0d1431 0%, #444444 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            width: 100%;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .add-to-cart-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 80px 20px;
+            color: #718096;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.5s ease;
+        }
+
+        .empty-state.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .empty-state .icon {
+            font-size: 64px;
+            margin-bottom: 20px;
+            opacity: 0.5;
+        }
+
+        .empty-state h3 {
+            font-size: 24px;
+            margin-bottom: 10px;
+            color: #2d3748;
+        }
+
+        .empty-state p {
+            font-size: 16px;
+            margin-bottom: 30px;
+        }
+
+        /* Loading Animation */
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .loading {
+            animation: pulse 2s infinite;
+        }
+
+        /* Highlight matched text */
+        .highlight {
+            background: linear-gradient(135deg, #ffd89b 0%, #19547b 100%);
+            color: white;
+            padding: 2px 4px;
+            border-radius: 4px;
+            font-weight: 600;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            h1 {
+                font-size: 24px;
+            }
+
+            .search-input-container {
+                max-width: 100%;
+            }
+
+            .product-grid {
+                grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+                gap: 20px;
+            }
+
+            .quantity-controls {
+                gap: 10px;
+                padding: 12px;
+            }
+
+            .quantity-controls input {
+                width: 50px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            body {
+                padding: 10px;
+            }
+
+            .product-grid {
+                grid-template-columns: 1fr;
+                gap: 15px;
+            }
+
+            .product-info {
+                padding: 20px;
+            }
+
+            #searchInput {
+                padding: 12px 20px;
+            }
+
+            .search-submit-btn {
+                padding: 12px 20px;
+            }
+        }
+
+        .dis{
+            background: grey;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        /* Glassmorphism effect for search */
+        .search-input-container {
+            backdrop-filter: blur(10px);
+            background: rgba(255,255,255,0.9);
+        }
+
+        /* Micro-interactions */
+        .product-card:active {
+            transform: scale(0.98);
+        }
+
+        .add-to-cart-btn:active {
+            transform: scale(0.95);
+        }
+    </style>
+</head>
+<body>
+     {% if messages %}
+  <div id="msg-box">
+    {% for message in messages %}
+      <p style="color:rgb(10, 51, 105);">{{ message }}</p>
+    {% endfor %}
+  </div>
+{% endif %}
+    <div class="header-container">
+        <div class="header-content">
+        <div style="display: flex; align-items: center; gap: 10px;">
+            <img src="{% static 'images/ha.PNG' %}" alt="Logo" style="width: 40px; height: 40px;"> <div style="width: 60px; font-size: 12px; font-weight: 700; color: #2e2d1d;">SR Electronics <span style="color: #818181;  font-size: 10px;">Since 1980</span></div>
+        </div> 
+            <a href="{% url 'cart' %}" class="cart-link"> View Cart</a>
+            <a href="{% url 'home' %}" class="cart-link">Home</a>
+             <a class="cart-link" href="javascript:history.back()">← Go Back</a>
+        </div>
+    </div>
+
+    <div class="search-container">
+        <div class="search-box">
+            <div class="search-input-container">
+                <input type="text" id="searchInput" placeholder="🔍 Search products..." value="{{ query }}">
+                <button type="button" id="clearBtn" class="search-clear-btn">×</button>
+                <button type="button" id="searchBtn" class="search-submit-btn">Search</button>
+            </div>
+        </div>
+        <div id="searchStatus" class="search-status" style="display: none;"></div>
+    </div>
+
+    <div class="main-content">
+        <div id="productGrid" class="product-grid">
+            {% for product in products %}
+            <div class="product-card fade-in" data-name="{{ product.name|lower }}" data-number="{{ product.number|lower }}">
+                <div class="product-image-container">
+                    {% if product.image %}
+                    <img src="{{ product.image.url }}" alt="{{ product.name }}">
+                    {% else %}
+                    <img src="../static/images/ha.PNG" alt="No Image">
+                    {% endif %}
+                </div>
+                
+                <div class="product-info">
+                    <h3 class="product-name">{{ product.name }}</h3>
+                    <div class="price-tag">{{ product.price }} Tk.</div>
+                    <div class="stock-info">✔ {{ product.instock }} in stock</div>
+
+                    <form method="post" action="{% url 'add_to_cart' product.id %}">
+                        {% csrf_token %}
+                        <div class="quantity-controls">
+                            <button type="button" onclick="decrement('{{ product.id }}')">-</button>
+                            <input type="text" id="quantity-{{ product.id }}" name="quantity" value="1" readonly>
+                            <button type="button" onclick="increment('{{ product.id }}')">+</button>
+                        </div>
+                        {% if product.instock == 0 %}
+                        <button type="submit" class="add-to-cart-btn dis" onclick="showAlert()" disabled> No Items</button>
+                        {% else %}
+                        <button type="submit" class="add-to-cart-btn" onclick="showAlert()"> Add to Cart</button>
+                        {% endif %}
+                    </form>
+                </div>
+            </div>
+            {% empty %}
+            <div class="empty-state show">
+                <div class="icon">📦</div>
+                <h3>No Products Found</h3>
+                <p>Try adjusting your search criteria or check back later for new products.</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <script>
+        // Quantity control functions (unchanged)
+        function increment(productId) {
+            let input = document.getElementById("quantity-" + productId);
+            input.value = parseInt(input.value) + 1;
+        }
+
+        function decrement(productId) {
+            let input = document.getElementById("quantity-" + productId);
+            let value = parseInt(input.value);
+            if (value > 1) {
+                input.value = value - 1;
+            }
+        }
+
+        function showAlert() {
+            window.alert("PRODUCT ADDED TO CART");
+        }
+
+        // Live Search Implementation
+        document.addEventListener('DOMContentLoaded', function() {
+            const searchInput = document.getElementById('searchInput');
+            const clearBtn = document.getElementById('clearBtn');
+            const searchStatus = document.getElementById('searchStatus');
+            const productGrid = document.getElementById('productGrid');
+            const allProducts = document.querySelectorAll('.product-card');
+            
+            let searchTimeout;
+
+            // Show/hide clear button based on input
+            function toggleClearButton() {
+                if (searchInput.value.trim() !== '') {
+                    clearBtn.style.display = 'block';
+                } else {
+                    clearBtn.style.display = 'none';
+                }
+            }
+
+            // Highlight matched text
+            function highlightText(text, query) {
+                if (!query) return text;
+                const regex = new RegExp(`(${query})`, 'gi');
+                return text.replace(regex, '<span class="highlight">$1</span>');
+            }
+
+            // Show search status
+            function showStatus(message, type) {
+                searchStatus.textContent = message;
+                searchStatus.className = `search-status ${type}`;
+                searchStatus.style.display = 'block';
+                
+                setTimeout(() => {
+                    searchStatus.style.display = 'none';
+                }, 3000);
+            }
+
+            // Filter products
+            function filterProducts(query) {
+                query = query.toLowerCase().trim();
+                let visibleCount = 0;
+
+                allProducts.forEach(product => {
+                    const name = product.getAttribute('data-name');
+                    const number = product.getAttribute('data-number');
+                    const nameElement = product.querySelector('.product-name');
+                    
+                    if (name.includes(query) || number.includes(query)) {
+                        product.style.display = 'block';
+                        product.style.opacity = '1';
+                        product.style.transform = 'scale(1)';
+                        visibleCount++;
+                        
+                        // Highlight matched text in product name
+                        const originalName = nameElement.textContent;
+                        nameElement.innerHTML = highlightText(originalName, query);
+                        
+                        // Add subtle animation
+                        product.classList.add('fade-in');
+                        setTimeout(() => product.classList.remove('fade-in'), 500);
+                    } else {
+                        product.style.opacity = '0';
+                        product.style.transform = 'scale(0.9)';
+                        setTimeout(() => {
+                            product.style.display = 'none';
+                        }, 300);
+                    }
+                });
+
+                // Show status based on results
+                if (query === '') {
+                    showStatus(`Showing all ${allProducts.length} products`, 'found');
+                } else if (visibleCount > 0) {
+                    showStatus(`Found ${visibleCount} product(s) matching "${query}"`, 'found');
+                } else {
+                    showStatus(`No products found for "${query}"`, 'not-found');
+                }
+            }
+
+            // Live search on input
+            searchInput.addEventListener('input', function() {
+                const query = this.value;
+                toggleClearButton();
+                
+                // Clear previous timeout
+                clearTimeout(searchTimeout);
+                
+                // Show searching status
+                if (query.trim() !== '') {
+                    showStatus('Searching...', 'searching');
+                }
+                
+                // Debounce search (wait 300ms after user stops typing)
+                searchTimeout = setTimeout(() => {
+                    filterProducts(query);
+                }, 300);
+            });
+
+            // Clear search
+            clearBtn.addEventListener('click', function() {
+                searchInput.value = '';
+                toggleClearButton();
+                filterProducts('');
+                searchInput.focus();
+            });
+
+            // Optional: Submit form on Enter or button click
+            searchInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    filterProducts(this.value);
+                }
+            });
+
+            document.getElementById('searchBtn').addEventListener('click', function() {
+                filterProducts(searchInput.value);
+            });
+
+            // Initialize
+            toggleClearButton();
+            
+            // If there's an initial query, filter immediately
+            if (searchInput.value.trim() !== '') {
+                filterProducts(searchInput.value);
+            }
+        });
+    </script>
+</body>
+</html>

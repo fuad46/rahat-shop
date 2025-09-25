@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>POS - Shopping Cart</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #fcfcfc 0%, #ececec 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .pos-container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+
+        /* Header */
+        .pos-header {
+            background: #2c3e50;
+            color: white;
+            padding: 20px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .pos-header h1 {
+            font-size: 24px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .header-info {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+
+        .status-badge {
+            background: #27ae60;
+            padding: 6px 12px;
+            border-radius: 15px;
+            font-size: 12px;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .cart-count {
+            background: #e74c3c;
+            color: white;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        /* Main Content */
+        .pos-content {
+            padding: 30px;
+        }
+
+        .content-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #ecf0f1;
+        }
+
+        .content-header h2 {
+            font-size: 28px;
+            color: #2c3e50;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* Cart Table */
+        .cart-table-container {
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 25px;
+        }
+
+        .cart-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .cart-table th {
+            background: #34495e;
+            color: white;
+            padding: 15px 20px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .cart-table td {
+            padding: 15px 20px;
+            border-bottom: 1px solid #ecf0f1;
+            font-size: 15px;
+        }
+
+        .cart-table tr:hover {
+            background: #f8f9fa;
+        }
+
+        .cart-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .cart-table td:nth-child(2),
+        .cart-table td:nth-child(3),
+        .cart-table th:nth-child(2),
+        .cart-table th:nth-child(3) {
+            text-align: center;
+        }
+
+        .cart-table td:nth-child(4),
+        .cart-table td:nth-child(5),
+        .cart-table th:nth-child(4),
+        .cart-table th:nth-child(5) {
+            text-align: right;
+        }
+
+        .product-name {
+            font-weight: 600;
+            color: #2c3e50;
+        }
+
+        .quantity-badge {
+            background: #3498db;
+            color: white;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .subtotal {
+            font-weight: 600;
+            color: #27ae60;
+            font-size: 16px;
+        }
+
+        /* Delete Button */
+        .delete-btn {
+            background: #e74c3c;
+            color: white;
+            border: none;
+            padding: 4px ;
+            border-radius: 240px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .delete-btn:hover {
+            background: #c0392b;
+            transform: translateY(-1px);
+            box-shadow: 0 2px 8px rgba(231, 76, 60, 0.3);
+        }
+
+        .delete-btn:active {
+            transform: translateY(0);
+        }
+
+        /* Total Section */
+        .total-section {
+            background: #ecf0f1;
+            border-radius: 10px;
+            padding: 25px;
+            margin-bottom: 25px;
+        }
+
+        .total-breakdown {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #bdc3c7;
+        }
+
+        .total-label {
+            font-size: 16px;
+            color: #7f8c8d;
+        }
+
+        .total-value {
+            font-size: 16px;
+            font-weight: 500;
+            color: #2c3e50;
+        }
+
+        .grand-total {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .grand-total .label {
+            font-size: 20px;
+            font-weight: 700;
+            color: #2c3e50;
+        }
+
+        .grand-total .amount {
+            font-size: 24px;
+            font-weight: 700;
+            color: #e74c3c;
+        }
+
+        /* Payment Section */
+        .payment-section {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 25px;
+            border-left: 4px solid #3498db;
+        }
+
+        .payment-input-group {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .payment-input-group label {
+            font-size: 16px;
+            font-weight: 600;
+            color: #2c3e50;
+            min-width: 120px;
+        }
+
+        .payment-input {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid #bdc3c7;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s ease;
+        }
+
+        .payment-input:focus {
+            outline: none;
+            border-color: #3498db;
+        }
+
+        .save-payment-btn {
+            background: #3498db;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .save-payment-btn:hover {
+            background: #2980b9;
+            transform: translateY(-2px);
+        }
+
+        .payment-summary {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .payment-info {
+            text-align: center;
+            padding: 15px;
+            background: white;
+            border-radius: 8px;
+            border: 1px solid #e1e8ed;
+        }
+
+        .payment-info .label {
+            font-size: 14px;
+            color: #7f8c8d;
+            margin-bottom: 5px;
+        }
+
+        .payment-info .value {
+            font-size: 18px;
+            font-weight: 700;
+            color: #2c3e50;
+        }
+
+        .payment-info.due .value {
+            color: #e74c3c;
+        }
+
+        .payment-info.paid .value {
+            color: #27ae60;
+        }
+
+        /* Action Buttons */
+        .action-section {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+        }
+
+        .action-btn {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            text-decoration: none;
+            text-align: center;
+            transition: all 0.3s ease;
+            min-width: 150px;
+        }
+
+        .btn-primary {
+            background: #27ae60;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #219a52;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(39, 174, 96, 0.3);
+        }
+
+        .btn-secondary {
+            background: #95a5a6;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #7f8c8d;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(149, 165, 166, 0.3);
+        }
+
+        /* Empty Cart State */
+        .empty-cart {
+            text-align: center;
+            padding: 60px 20px;
+            color: #7f8c8d;
+        }
+
+        .empty-cart .icon {
+            font-size: 64px;
+            margin-bottom: 20px;
+            opacity: 0.5;
+        }
+
+        .empty-cart h3 {
+            font-size: 24px;
+            margin-bottom: 10px;
+            color: #34495e;
+        }
+
+        .empty-cart p {
+            font-size: 16px;
+            margin-bottom: 30px;
+        }
+
+        .cart-link:hover {
+            color: white;
+            text-decoration: underline;
+            border-bottom: 1px solid white;
+        }
+
+        /* Success/Error Messages */
+        .message {
+            padding: 10px 15px;
+            border-radius: 5px;
+            margin-bottom: 15px;
+            font-weight: 500;
+        }
+
+        .message.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .message.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            body {
+                padding: 10px;
+            }
+
+            .pos-header {
+                flex-direction: column;
+                gap: 15px;
+                text-align: center;
+            }
+
+            .header-info {
+                flex-direction: column;
+                gap: 10px;
+            }
+
+            .content-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 15px;
+            }
+
+            .cart-table {
+                font-size: 13px;
+            }
+
+            .cart-table th,
+            .cart-table td {
+                padding: 10px 8px;
+            }
+
+            .action-section {
+                flex-direction: column;
+            }
+
+            .action-btn {
+                width: 100%;
+            }
+
+            .total-section {
+                padding: 20px;
+            }
+
+            .grand-total .label {
+                font-size: 18px;
+            }
+
+            .grand-total .amount {
+                font-size: 20px;
+            }
+
+            .payment-summary {
+                grid-template-columns: 1fr;
+            }
+
+            .payment-input-group {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .payment-input-group label {
+                min-width: auto;
+                margin-bottom: 5px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="pos-container">
+        <!-- POS Header -->
+        <div class="pos-header">
+            <h1>SR ELECTRONICS</h1>
+            <div class="header-info">
+                <div class="status-badge">Active Session</div>
+                <div class="cart-count">{{ items|length|default:"0" }}</div>
+                <a class="cart-link" href="javascript:history.back()" 
+                   style="text-decoration: none; color: #f8f9fa; padding: 4px 8px;">← Go Back</a>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="pos-content">
+            <div class="content-header">
+                <h2>Cart</h2>
+            </div>
+
+            <!-- Messages -->
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="message {{ message.tags }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+
+            {% if items %}
+                <!-- Cart Items Table -->
+                <div class="cart-table-container">
+                    <table class="cart-table">
+                        <thead>
+                            <tr>
+                                <th>Product</th>
+                                <th>Quantity</th>
+                                <th>Price</th>
+                                <th>Subtotal</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in items %}
+                            <tr>
+                                <td class="product-name">{{ item.product.name }}</td>
+                                <td><span class="quantity-badge">{{ item.quantity }}</span></td>
+                                <td class="subtotal">{{ item.product.price|default:"0.00" }} Tk.</td>
+                                <td class="subtotal">{{ item.subtotal }} TK.</td>
+                                <td>
+                                    <a href="{% url 'remove_from_cart' item.product.id %}" class="delete-btn"
+                                       onclick="return confirm('Are you sure you want to remove {{ item.product.name }} from cart?')">
+                                        <span style="
+    width: 50px;
+    height: 50px;
+    border: 2px solid rgb(161, 18, 18);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+">
+  &#10006; <!-- Cross symbol -->
+                                </span>
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Total Section -->
+                <div class="total-section">
+                    <div class="total-breakdown">
+                        <span class="total-label">Items in Cart:</span>
+                        <span class="total-value">{{ items|length }} item{{ items|length|pluralize }}</span>
+                    </div>
+                    <div class="grand-total">
+                        <span class="label">Grand Total:</span>
+                        <span class="amount">{{ total }} Tk.</span>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="action-section">
+                    <a href="{% url 'buy_all' %}" class="action-btn btn-primary">
+                        Proceed to Checkout
+                    </a>
+                </div>
+
+            {% else %}
+                <!-- Empty Cart State -->
+                <div class="empty-cart">
+                    <div class="icon">🛒</div>
+                    <h3>Your Cart is Empty</h3>
+                    <p>Add some products to get started with your purchase.</p>
+                    <a href="{% url 'all_products' %}"><button class="action-btn btn-primary">Browse Products</button></a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <script>
+        function savePaymentInfo() {
+            const paidAmount = parseFloat(document.getElementById('paid_amount').value) || 0;
+            const total = parseFloat("{{ total|floatformat:2 }}") || 0;
+            const dueAmount = Math.max(0, total - paidAmount);
+
+            // Update display
+            document.getElementById('paid_display').textContent = paidAmount.toFixed(2) + ' Tk.';
+            document.getElementById('due_display').textContent = dueAmount.toFixed(2) + ' Tk.';
+
+            // Store in sessionStorage for later use
+            sessionStorage.setItem('cart_paid_amount', paidAmount);
+            
+            // Show success message
+            showMessage('Payment calculation updated!', 'success');
+        }
+
+        function showMessage(text, type) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${type}`;
+            messageDiv.textContent = text;
+            
+            const contentDiv = document.querySelector('.pos-content');
+            contentDiv.insertBefore(messageDiv, contentDiv.firstChild);
+            
+            setTimeout(() => {
+                messageDiv.remove();
+            }, 3000);
+        }
+
+        // Load saved payment info on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            const savedPaidAmount = sessionStorage.getItem('cart_paid_amount') || 0;
+            const paidAmountInput = document.getElementById('paid_amount');
+            if (paidAmountInput) {
+                paidAmountInput.value = savedPaidAmount;
+                
+                if (savedPaidAmount > 0) {
+                    savePaymentInfo();
+                }
+            }
+        });
+    </script>
+</body>
+</html>
